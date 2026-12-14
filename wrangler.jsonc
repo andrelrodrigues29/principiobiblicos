@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Nome do Worker na sua conta Cloudflare (URL: https://<name>.<sua-conta>.workers.dev)
+  "name": "gestao-igreja",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Compila o front-end (dist/) antes de todo `wrangler deploy` / `wrangler dev`,
+  // inclusive no build automático da Cloudflare (integração com o GitHub).
+  "build": { "command": "npm run build:web" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Front-end (SPA). Rotas /api/* vão para o Worker; o resto cai no index.html.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // Sem "database_id": no primeiro deploy a Cloudflare cria o banco com este nome
+      // automaticamente; nos seguintes, reutiliza o banco existente com o mesmo nome.
+      "database_name": "gestao-igreja",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "APP_NAME": "Gestão Igreja",
+    "SESSION_DAYS": "14"
+  }
+}
