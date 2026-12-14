@@ -57,42 +57,44 @@ test/                   testes automatizados
 
 O menu, as rotas e o controle de acesso passam a valer sozinhos.
 
-## Colocando no ar (primeira vez)
+## Colocando no ar
 
-Pré-requisitos: conta gratuita na [Cloudflare](https://dash.cloudflare.com) e Node.js 22.
+O deploy é feito pela **integração Git da Cloudflare** (Workers Builds): a cada push na `main`, a Cloudflare baixa o código, compila e publica. **Não é preciso criar o banco manualmente**: no primeiro deploy o banco D1 `gestao-igreja` é criado sozinho e as tabelas são aplicadas.
 
-```bash
-npm install
-```
+### Configuração na Cloudflare (uma vez)
+
+Em *Workers & Pages → (seu Worker) → Settings → Build*:
+
+| Campo | Valor |
+|---|---|
+| Git repository | `andrelrodrigues29/principiobiblicos` |
+| Production branch | `main` |
+| Build command | *(deixe em branco)* |
+| **Deploy command** | **`npm run deploy`** |
+| Non-production branch deploy command | `npx wrangler versions upload` (padrão) |
+| Root directory | `/` |
+
+> ⚠️ O **Deploy command** precisa ser `npm run deploy` (e não o padrão `npx wrangler deploy`): é ele que cria/atualiza as tabelas do banco antes e depois de publicar. Com o padrão, o site sobe mas o banco fica sem tabelas.
+
+> O nome do Worker na Cloudflare deve ser o mesmo do campo `name` em `wrangler.jsonc` (`gestao-igreja`). Se você criou o Worker com outro nome (ex.: `principiobiblicos`), altere o `name` no `wrangler.jsonc` para o mesmo nome.
+
+Depois do primeiro deploy, abra o endereço do Worker (`https://<nome>.<sua-conta>.workers.dev`). Aparece a **Configuração inicial**: cadastre a sede e o administrador geral.
+
+Para usar um domínio próprio (ex.: `gestao.suaigreja.com.br`): *Workers → (seu Worker) → Settings → Domains & Routes*.
+
+### Deploy manual (opcional, pelo computador)
 
 ```bash
 npx wrangler login
 ```
 
-Crie o banco de dados e copie o `database_id` exibido para o arquivo `wrangler.jsonc`:
-
-```bash
-npx wrangler d1 create gestao-igreja
-```
-
-Crie as tabelas e publique:
-
 ```bash
 npm run deploy
 ```
 
-Abra o endereço exibido (`https://gestao-igreja.<sua-conta>.workers.dev`). No primeiro acesso aparece a **Configuração inicial**: cadastre a sede e o administrador geral.
+### Verificação no GitHub
 
-### Deploy automático pelo GitHub
-
-O workflow `.github/workflows/ci-deploy.yml` roda os testes em todo pull request e publica a cada push na `main`. Configure em *Settings → Secrets and variables → Actions* do repositório:
-
-| Secret | Onde obter |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | Cloudflare → *My Profile → API Tokens → Create Token* → modelo **Edit Cloudflare Workers**, adicionando a permissão **D1: Edit** |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare → página inicial da conta (coluna da direita) |
-
-Também é possível usar um domínio próprio (ex.: `gestao.suaigreja.com.br`) em *Workers → gestao-igreja → Settings → Domains & Routes*.
+O workflow `.github/workflows/ci.yml` roda verificação de tipos, testes e build em todo pull request e na `main`. Ele não publica nada — quem publica é a Cloudflare.
 
 ## Importando o histórico da planilha
 
@@ -109,7 +111,11 @@ npm run import:planilha -- data/planilha.csv --campus 1
 4. Aplique no banco:
 
 ```bash
-npx wrangler d1 execute DB --remote --file data/planilha.import.sql
+npx wrangler login
+```
+
+```bash
+npx wrangler d1 execute gestao-igreja --remote --file data/planilha.import.sql
 ```
 
 O importador corrige automaticamente:

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Sistema de gestão de igreja (Cloudflare Workers + D1)",
   "scripts": {
-    "dev": "npm run build:web && concurrently -k -n api,web \"wrangler dev\" \"vite\"",
+    "dev": "concurrently -k -n api,web \"wrangler dev\" \"vite\"",
     "dev:api": "wrangler dev",
     "dev:web": "vite",
     "build:web": "vite build",
@@ -14,10 +14,10 @@
     "preview": "npm run build && wrangler dev",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:migrate:local": "wrangler d1 migrations apply gestao-igreja --local",
+    "db:migrate:remote": "wrangler d1 migrations apply gestao-igreja --remote",
     "import:planilha": "node scripts/import-planilha.mjs",
-    "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "node scripts/deploy.mjs",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {

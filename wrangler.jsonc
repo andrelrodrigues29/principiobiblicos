@@ -6,6 +6,9 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Compila o front-end (dist/) antes de todo `wrangler deploy` / `wrangler dev`,
+  // inclusive no build automático da Cloudflare (integração com o GitHub).
+  "build": { "command": "npm run build:web" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -16,9 +19,9 @@
   "d1_databases": [
     {
       "binding": "DB",
+      // Sem "database_id": no primeiro deploy a Cloudflare cria o banco com este nome
+      // automaticamente; nos seguintes, reutiliza o banco existente com o mesmo nome.
       "database_name": "gestao-igreja",
-      // Substitua pelo ID retornado por: npx wrangler d1 create gestao-igreja
-      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ],

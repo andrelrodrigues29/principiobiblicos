@@ -8,7 +8,7 @@
  * 3. Gere o SQL e confira o relatório:
  *      npm run import:planilha -- data/planilha.csv --campus 1
  * 4. Aplique no banco:
- *      npx wrangler d1 execute DB --remote --file data/planilha.import.sql
+ *      npx wrangler d1 execute gestao-igreja --remote --file data/planilha.import.sql
  *    (use --local para testar no banco de desenvolvimento)
  *
  * Opções:
@@ -58,4 +58,4 @@ if (report.warnings.length) {
   report.warnings.forEach((w) => line(`   linha ${w.line}: ${w.msg}`));
 }
 line(`\n✅ SQL gerado em ${out}`);
-line(`   Aplique com: npx wrangler d1 execute DB --remote --file ${out}\n`);
+line(`   Aplique com: npx wrangler d1 execute gestao-igreja --remote --file ${out}\n`);
