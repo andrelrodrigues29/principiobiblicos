@@ -16,7 +16,6 @@
     "test": "vitest run",
     "db:migrate:local": "wrangler d1 migrations apply gestao-igreja --local",
     "db:migrate:remote": "wrangler d1 migrations apply gestao-igreja --remote",
-    "import:planilha": "node scripts/import-planilha.mjs",
     "deploy": "node scripts/deploy.mjs",
     "cf-typegen": "wrangler types"
   },

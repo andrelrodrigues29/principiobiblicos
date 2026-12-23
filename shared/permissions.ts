@@ -32,6 +32,7 @@ export const PERMISSION_CATALOG: ModulePermissions[] = [
       { key: "attendance.delete", label: "Excluir registros de culto" },
       { key: "attendance.export", label: "Exportar dados (CSV)" },
       { key: "attendance.settings", label: "Configurar tipos de culto, agenda e métricas" },
+      { key: "attendance.import", label: "Importar histórico (planilhas e outros sistemas)" },
     ],
   },
   {

@@ -15,7 +15,7 @@ O primeiro módulo é o **Público dos cultos**: contagem de pessoas em cada cul
 - Painel com média de público por culto, comparação com o período anterior, evolução semanal/mensal, ranking por tipo de culto, média por dia/horário e cultos de maior público
 - Lista de registros com filtros e exportação para Excel (CSV)
 - Valor em branco é "não contado", diferente de zero — as médias não são distorcidas
-- Importação do histórico da planilha, com limpeza automática dos dados
+- Importação do histórico (planilha antiga ou outro sistema) pela tela, com modelo de arquivo, prévia e limpeza automática dos dados
 
 **Plataforma**
 - **Multi-sede**: cada sede tem seus cultos, agenda e registros; usuários veem só as sedes a que têm acesso
@@ -44,7 +44,7 @@ src/                    Front-end (React + Tailwind), servido pelo mesmo Worker
     index.ts            ← registro de módulos do front-end
 shared/                 código usado nos dois lados (permissões, tipos, cálculos)
 migrations/             estrutura do banco D1 (SQL versionado)
-scripts/                importação da planilha
+scripts/                script de deploy (migrações + publicação)
 test/                   testes automatizados
 ```
 
@@ -96,38 +96,31 @@ npm run deploy
 
 O workflow `.github/workflows/ci.yml` roda verificação de tipos, testes e build em todo pull request e na `main`. Ele não publica nada — quem publica é a Cloudflare.
 
-## Importando o histórico da planilha
+## Importando o histórico (planilha ou outro sistema)
 
-> A pasta `data/` está no `.gitignore`: os dados da igreja (nomes de voluntários etc.) **não vão para o GitHub**, que é público.
+Pela própria tela, sem salvar arquivos em pastas do sistema: **Registros → Importar histórico**. O botão aparece só para quem tem a permissão *Importar histórico*, que por padrão é só o perfil **Administrador**.
 
-1. No Google Sheets, na aba **Respostas ao formulário 1**: *Arquivo → Fazer download → Valores separados por vírgula (.csv)*
-2. Salve como `data/planilha.csv`
-3. Gere o SQL e leia o relatório (o `--campus` é o ID da sede; a primeira é `1`):
+1. Clique em **Baixar modelo (.csv)**. As colunas seguem as métricas configuradas no sistema, e a tela explica como preencher cada uma.
+2. Preencha uma linha por culto no Excel ou no Google Sheets e salve como **CSV**.
+   - A exportação da planilha antiga do **Google Forms** (aba "Respostas ao formulário", *Arquivo → Fazer download → CSV*) também é aceita diretamente.
+3. Envie o arquivo. O sistema mostra uma **prévia**, sem gravar nada:
+   - quantos registros são novos e quantos já existem;
+   - linhas com erro;
+   - ajustes automáticos;
+   - tipos de culto que serão criados.
+4. Escolha o que fazer com os cultos que já existem (manter ou substituir) e confirme.
 
-```bash
-npm run import:planilha -- data/planilha.csv --campus 1
-```
-
-4. Aplique no banco:
-
-```bash
-npx wrangler login
-```
-
-```bash
-npx wrangler d1 execute gestao-igreja --remote --file data/planilha.import.sql
-```
-
-O importador corrige automaticamente:
+Correções automáticas feitas na importação:
 - nomes de culto digitados de formas diferentes (`culto fé`, `Culto Fé `, `Culto fe` → **Culto Fé**; `Culto Worship Nigth` → **Worship Night**; etc.)
 - conferências e eventos (`Conferência Páscoa…`, `Conf. Flame…`) → tipo do culto + nome do evento preservado
-- registros antigos sem "Qual Culto": deduz pelo dia da semana (domingo → Culto Família, quarta → Culto Fé, segunda → CRIE, sexta → Culto Hero)
-- datas digitadas errado (`30/092026`), horários `18:00:00` → `18:00`, valores `03` → `3`, `Nenhuma` → `0`
+- culto em branco: deduzido pela agenda da sede (dia + horário) ou pelo dia da semana
+- datas com erro de digitação (`30/092026`), horários `18:00:00` / `19h30` → `19:30`, valores `03` → `3`, `Nenhuma` → `0`
 - `Não perguntamos` e campos vazios → **não contado** (não vira zero)
-- o mesmo culto enviado duas vezes → mantém o envio mais recente e avisa
-- dia da semana informado que não bate com a data → usa a data e anota no registro
+- o mesmo culto repetido no arquivo → mantém o envio mais recente e avisa
+- dia da semana informado que não bate com a data → vale a data, com anotação no registro
+- arquivos salvos pelo Excel em português (codificação Windows-1252) são lidos corretamente
 
-Tudo que foi ajustado aparece no relatório. Rodar a importação de novo não duplica registros (use `--replace` para sobrescrever).
+Toda importação fica registrada na **Auditoria**.
 
 ## Desenvolvimento local
 
