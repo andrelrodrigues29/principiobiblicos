@@ -7,6 +7,7 @@ import { audit } from "../../core/audit";
 import { isValidIsoDate, todayIso, addDays, formatDateBR, WEEKDAYS } from "../../../shared/dates";
 import { buildSummary, type Grouping } from "../../../shared/summary";
 import { getRecord, listMetrics, queryRecords, toSummaryRecords } from "./repo";
+import { sendServiceReport } from "../notifications/service";
 
 export const recordRoutes = new Hono<AppEnv>();
 
@@ -227,6 +228,8 @@ recordRoutes.put("/records/:id", async (c) => {
     campusId: existing.campus_id,
     details: { before: { ...existing, values: existing.values }, after: body },
   });
+  // se o culto já tem contagem de ofertas, o relatório por e-mail é reenviado como corrigido
+  await sendServiceReport(c, id, true).catch(() => 0);
   return c.json(await getRecord(db, id));
 });
 

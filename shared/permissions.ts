@@ -48,6 +48,13 @@ export const PERMISSION_CATALOG: ModulePermissions[] = [
     ],
   },
   {
+    module: "notifications",
+    label: "Notificações",
+    permissions: [
+      { key: "notifications.count_email", label: "Receber e-mail de contagem (público + ofertas de cada culto)" },
+    ],
+  },
+  {
     module: "admin",
     label: "Administração",
     permissions: [
@@ -55,6 +62,7 @@ export const PERMISSION_CATALOG: ModulePermissions[] = [
       { key: "admin.users", label: "Gerenciar usuários", global: true },
       { key: "admin.roles", label: "Gerenciar perfis e permissões", global: true },
       { key: "admin.audit", label: "Ver log de auditoria", global: true },
+      { key: "admin.email", label: "Configurar envio de e-mails", global: true },
     ],
   },
 ];

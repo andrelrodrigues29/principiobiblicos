@@ -8,6 +8,7 @@ import { addDays, formatDateBR, isValidIsoDate, todayIso, WEEKDAYS, weekdayOf } 
 import { buildFinanceSummary, countTotals, formatMoney, type FinanceCount } from "../../../shared/finance";
 import type { Grouping } from "../../../shared/summary";
 import { getLinkedService, loadCountsByRecord, loadOptions, queryServices } from "./repo";
+import { sendServiceReport } from "../notifications/service";
 
 export const countRoutes = new Hono<AppEnv>();
 
@@ -266,7 +267,9 @@ countRoutes.put("/records/:recordId", async (c) => {
       after: { total_cents: countTotals(saved).total_cents, lines },
     },
   });
-  return c.json({ service, count: saved }, count ? 200 : 201);
+  // relatório por e-mail para quem tem "Receber e-mail de contagem" (correções vão marcadas)
+  const notified = await sendServiceReport(c, recordId, !!count).catch(() => 0);
+  return c.json({ service, count: saved, notified }, count ? 200 : 201);
 });
 
 countRoutes.delete("/records/:recordId", async (c) => {

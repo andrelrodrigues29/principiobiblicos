@@ -5,6 +5,8 @@ export interface Env {
   ASSETS: Fetcher;
   APP_NAME: string;
   SESSION_DAYS: string;
+  /** Envio de e-mail (Cloudflare Email Routing). Opcional: sem ele, nada é enviado. */
+  EMAIL?: SendEmail;
 }
 
 export interface SessionUser {

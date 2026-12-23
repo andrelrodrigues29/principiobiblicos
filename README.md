@@ -28,6 +28,11 @@ Módulos disponíveis:
 - Tudo configurável: fundos, cédulas e moedas, formas de recebimento (desativar preserva o histórico)
 - Um culto com contagem lançada não pode ser excluído sem antes excluir a contagem; toda alteração vai para a auditoria
 
+**E-mail do relatório de contagem**
+- Ao salvar a contagem de ofertas de um culto, o **relatório completo** (público + dízimos e ofertas, no mesmo formato do WhatsApp) é enviado por e-mail para quem tem o perfil **“Receber e-mail de contagem”** na sede (ou em todas as sedes)
+- Correções da contagem ou do público de um culto já lançado são **reenviadas marcadas como CORRIGIDO**
+- Tela *Administração → E-mails de contagem*: liga/desliga o envio, remetente, lista de destinatários, e-mail de teste e histórico dos envios (enviado / falhou, com o motivo)
+
 **Plataforma**
 - **Multi-sede**: cada sede tem seus cultos, agenda e registros; usuários veem só as sedes a que têm acesso
 - **Perfis configuráveis**: Administrador, Pastor/Liderança, Secretaria, Tesouraria, Voluntário de contagem e Visualizador já vêm prontos; o administrador cria outros e marca as permissões de cada um
@@ -94,6 +99,17 @@ Em *Workers & Pages → (seu Worker) → Settings → Build*:
 Depois do primeiro deploy, abra o endereço do Worker (`https://principiobiblicos.<sua-conta>.workers.dev`). Aparece a **Configuração inicial**: cadastre a sede e o administrador geral.
 
 Para usar um domínio próprio (ex.: `gestao.suaigreja.com.br`): *Workers → (seu Worker) → Settings → Domains & Routes*.
+
+### Ativando o e-mail do relatório (Cloudflare Email Routing)
+
+O envio usa o **Email Routing** da Cloudflare, que só entrega para endereços **verificados**. É preciso que o domínio da igreja esteja na Cloudflare.
+
+1. No painel da Cloudflare, abra o domínio → **Email → Email Routing** e clique em **Enable Email Routing** (a Cloudflare cria os registros DNS).
+2. Em **Destination addresses**, adicione o e-mail de cada pessoa que vai receber o relatório. Cada pessoa recebe um link de confirmação e precisa clicar nele.
+3. No sistema, em *Administração → Usuários*, dê o perfil **“Receber e-mail de contagem”** a essas pessoas (na sede desejada ou em todas).
+4. Em *Administração → E-mails de contagem*, informe o **e-mail remetente** (um endereço do domínio, ex.: `contagem@suaigreja.com.br`; não precisa existir caixa de entrada), ligue o envio, salve e use **Enviar teste**.
+
+> Pessoa nova recebendo o relatório? Lembre de adicionar o e-mail dela em *Destination addresses* também; até ela confirmar, o envio para ela aparece como “Falhou” no histórico. O binding `EMAIL` já está em `wrangler.jsonc` (`send_email`).
 
 ### Deploy manual (opcional, pelo computador)
 
