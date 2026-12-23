@@ -1,4 +1,4 @@
-import type { CashLine, EnvelopeLine, FinanceCount, FinanceOptions, FinanceServiceRow, LinkedService, MethodLine } from "../../../shared/finance";
+import type { CashLine, CoinLine, EnvelopeLine, FinanceCount, FinanceOptions, FinanceServiceRow, LinkedService, MethodLine } from "../../../shared/finance";
 import { countTotals } from "../../../shared/finance";
 import { bools } from "../../core/http";
 import { queryRecords, getRecord } from "../attendance/repo";
@@ -17,14 +17,14 @@ export async function loadOptions(db: D1Database): Promise<FinanceOptions> {
   };
 }
 
-type CountRow = Omit<FinanceCount, "cash" | "methods" | "envelopes">;
+type CountRow = Omit<FinanceCount, "cash" | "methods" | "envelopes" | "coins">;
 
 /** Carrega contagens completas (com linhas) pelos ids dos cultos vinculados. */
 export async function loadCountsByRecord(db: D1Database, recordIds: number[]): Promise<Map<number, FinanceCount>> {
   const out = new Map<number, FinanceCount>();
   if (!recordIds.length) return out;
   const ids = JSON.stringify(recordIds);
-  const [counts, cash, methods, envelopes] = await db.batch([
+  const [counts, cash, methods, envelopes, coins] = await db.batch([
     db.prepare(
       `SELECT c.id, c.record_id, c.campus_id, c.counted_by, c.notes, c.created_by, u.name AS created_by_name, c.created_at, c.updated_at
          FROM fin_counts c LEFT JOIN users u ON u.id = c.created_by
@@ -42,10 +42,14 @@ export async function loadCountsByRecord(db: D1Database, recordIds: number[]): P
       `SELECT l.count_id, l.fund_id, l.quantity FROM fin_count_envelopes l
          JOIN fin_counts c ON c.id = l.count_id WHERE c.record_id IN (SELECT value FROM json_each(?1))`,
     ).bind(ids),
+    db.prepare(
+      `SELECT l.count_id, l.fund_id, l.amount_cents FROM fin_count_coins l
+         JOIN fin_counts c ON c.id = l.count_id WHERE c.record_id IN (SELECT value FROM json_each(?1))`,
+    ).bind(ids),
   ]);
   const byId = new Map<number, FinanceCount>();
   for (const r of counts.results as CountRow[]) {
-    const full: FinanceCount = { ...r, cash: [], methods: [], envelopes: [] };
+    const full: FinanceCount = { ...r, cash: [], methods: [], envelopes: [], coins: [] };
     byId.set(r.id, full);
     out.set(r.record_id, full);
   }
@@ -60,6 +64,10 @@ export async function loadCountsByRecord(db: D1Database, recordIds: number[]): P
   for (const l of envelopes.results as (EnvelopeLine & { count_id: number })[]) {
     const { count_id, ...line } = l;
     byId.get(count_id)?.envelopes.push(line);
+  }
+  for (const l of coins.results as (CoinLine & { count_id: number })[]) {
+    const { count_id, ...line } = l;
+    byId.get(count_id)?.coins!.push(line);
   }
   return out;
 }

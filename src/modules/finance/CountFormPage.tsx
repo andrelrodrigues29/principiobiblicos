@@ -17,9 +17,10 @@ interface FormState {
   cash: Record<string, string>; // `${fund}:${value_cents}` -> quantidade
   methods: Record<string, { qty: string; amount: string }>; // `${fund}:${method}`
   envelopes: Record<string, string>; // fund -> quantidade
+  coins: Record<string, string>; // fund -> valor total em moedas
 }
 
-const emptyForm = (name = ""): FormState => ({ counted_by: name, notes: "", cash: {}, methods: {}, envelopes: {} });
+const emptyForm = (name = ""): FormState => ({ counted_by: name, notes: "", cash: {}, methods: {}, envelopes: {}, coins: {} });
 
 function toForm(c: FinanceCount): FormState {
   return {
@@ -28,6 +29,7 @@ function toForm(c: FinanceCount): FormState {
     cash: Object.fromEntries(c.cash.map((l) => [`${l.fund_id}:${l.value_cents}`, String(l.quantity)])),
     methods: Object.fromEntries(c.methods.map((l) => [`${l.fund_id}:${l.method_id}`, { qty: l.quantity ? String(l.quantity) : "", amount: formatMoney(l.amount_cents) }])),
     envelopes: Object.fromEntries(c.envelopes.map((l) => [String(l.fund_id), String(l.quantity)])),
+    coins: Object.fromEntries((c.coins ?? []).map((l) => [String(l.fund_id), formatMoney(l.amount_cents)])),
   };
 }
 
@@ -54,6 +56,9 @@ function toInput(form: FormState, opts: FinanceOptions, kinds: Map<number, "cedu
     envelopes: Object.entries(form.envelopes)
       .map(([k, v]) => ({ fund_id: Number(k), quantity: int(v) }))
       .filter((l) => l.quantity > 0 && opts.funds.some((f) => f.id === l.fund_id)),
+    coins: Object.entries(form.coins)
+      .map(([k, v]) => ({ fund_id: Number(k), amount_cents: parseMoney(v) ?? 0 }))
+      .filter((l) => l.amount_cents > 0 && opts.funds.some((f) => f.id === l.fund_id)),
   };
 }
 
@@ -94,6 +99,7 @@ export function CountFormPage() {
     for (const l of count?.cash ?? []) { used.funds.add(l.fund_id); used.denoms.set(l.value_cents, l.kind); }
     for (const l of count?.methods ?? []) { used.funds.add(l.fund_id); used.methods.add(l.method_id); }
     for (const l of count?.envelopes ?? []) used.funds.add(l.fund_id);
+    for (const l of count?.coins ?? []) used.funds.add(l.fund_id);
     const denoms = new Map<number, "cedula" | "moeda">(used.denoms);
     for (const d of opts.denominations) if (d.active) denoms.set(d.value_cents, d.kind);
     return {
@@ -110,6 +116,7 @@ export function CountFormPage() {
   const invalid =
     Object.values(form.cash).some((v) => !validInt(v)) ||
     Object.values(form.envelopes).some((v) => !validInt(v)) ||
+    Object.values(form.coins).some((v) => parseMoney(v) === null) ||
     Object.values(form.methods).some((v) => !validInt(v.qty) || parseMoney(v.amount) === null);
 
   const setCash = (k: string, v: string) => setForm((f) => ({ ...f, cash: { ...f.cash, [k]: v } }));
@@ -128,7 +135,7 @@ export function CountFormPage() {
       const r = await api.put<{ service: LinkedService; count: FinanceCount }>(`/finance/records/${recordId}`, {
         counted_by: input.counted_by, notes: input.notes,
         cash: input.cash.map(({ fund_id, value_cents, quantity }) => ({ fund_id, value_cents, quantity })),
-        methods: input.methods, envelopes: input.envelopes,
+        methods: input.methods, envelopes: input.envelopes, coins: input.coins,
       });
       setCount(r.count);
       setForm(toForm(r.count));
@@ -247,6 +254,20 @@ export function CountFormPage() {
                       </div>
                     );
                   })}
+                  <div className="grid grid-cols-[1fr_10rem] items-center gap-3 px-3 py-2 sm:grid-cols-[1fr_12rem]">
+                    <label htmlFor={`coins-${fund.id}`} className="text-sm font-medium text-slate-800">
+                      Valor total em moedas
+                      <span className="block text-xs font-normal text-slate-400">some todas as moedas e digite o valor</span>
+                    </label>
+                    <MoneyInput id={`coins-${fund.id}`} value={form.coins[fund.id] ?? ""} disabled={ro}
+                      invalid={parseMoney(form.coins[fund.id] ?? "") === null}
+                      onChange={(e) => setForm((f) => ({ ...f, coins: { ...f.coins, [fund.id]: e.target.value } }))}
+                      onBlur={() => {
+                        const v = form.coins[fund.id] ?? "";
+                        const c = parseMoney(v);
+                        if (c !== null && v) setForm((f) => ({ ...f, coins: { ...f.coins, [fund.id]: formatMoney(c) } }));
+                      }} />
+                  </div>
                   <div className="flex justify-between bg-slate-50 px-3 py-2 text-sm font-semibold">
                     <span>Total em dinheiro</span><span className="tabular-nums">{formatBRL(ft?.cash_cents ?? 0)}</span>
                   </div>
@@ -285,8 +306,10 @@ export function CountFormPage() {
               {/* Envelopes */}
               <div className="flex items-center justify-between gap-4 px-5 py-4">
                 <label htmlFor={`env-${fund.id}`} className="flex items-center gap-1.5 text-sm font-medium text-slate-800"><Mail className="size-4 text-slate-500" /> Envelopes recebidos</label>
-                <QtyInput id={`env-${fund.id}`} className="w-28" value={form.envelopes[fund.id] ?? ""} disabled={ro}
-                  onChange={(e) => setForm((f) => ({ ...f, envelopes: { ...f.envelopes, [fund.id]: e.target.value.replace(/\D/g, "") } }))} />
+                <div className="w-28 shrink-0">
+                  <QtyInput id={`env-${fund.id}`} value={form.envelopes[fund.id] ?? ""} disabled={ro}
+                    onChange={(e) => setForm((f) => ({ ...f, envelopes: { ...f.envelopes, [fund.id]: e.target.value.replace(/\D/g, "") } }))} />
+                </div>
               </div>
             </Card>
           );

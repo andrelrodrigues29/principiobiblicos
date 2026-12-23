@@ -53,6 +53,11 @@ export interface MethodLine {
   quantity: number;
   amount_cents: number;
 }
+/** Valor total em moedas de um fundo (somado, sem contar moeda por moeda). */
+export interface CoinLine {
+  fund_id: number;
+  amount_cents: number;
+}
 export interface EnvelopeLine {
   fund_id: number;
   quantity: number;
@@ -64,6 +69,7 @@ export interface CountInput {
   cash: CashLine[];
   methods: MethodLine[];
   envelopes: EnvelopeLine[];
+  coins?: CoinLine[];
 }
 
 /** Culto (registro do módulo de público) ao qual a contagem está vinculada. */
@@ -92,6 +98,8 @@ export interface FinanceCount extends CountInput {
 export interface FundTotals {
   fund_id: number;
   cash_cents: number;
+  /** parte do dinheiro informada como "valor total em moedas" */
+  coins_cents: number;
   methods_cents: number;
   total_cents: number;
   envelopes: number;
@@ -107,10 +115,10 @@ export interface CountTotals {
   by_method: Record<number, { quantity: number; amount_cents: number }>;
 }
 
-export function countTotals(c: Pick<CountInput, "cash" | "methods" | "envelopes">): CountTotals {
+export function countTotals(c: Pick<CountInput, "cash" | "methods" | "envelopes" | "coins">): CountTotals {
   const t: CountTotals = { cash_cents: 0, methods_cents: 0, total_cents: 0, envelopes: 0, by_fund: {}, by_method: {} };
   const fund = (id: number) =>
-    (t.by_fund[id] ??= { fund_id: id, cash_cents: 0, methods_cents: 0, total_cents: 0, envelopes: 0, by_method: {} });
+    (t.by_fund[id] ??= { fund_id: id, cash_cents: 0, coins_cents: 0, methods_cents: 0, total_cents: 0, envelopes: 0, by_method: {} });
   for (const l of c.cash) {
     const v = l.value_cents * l.quantity;
     fund(l.fund_id).cash_cents += v;
@@ -128,6 +136,13 @@ export function countTotals(c: Pick<CountInput, "cash" | "methods" | "envelopes"
     m.quantity += l.quantity;
     m.amount_cents += l.amount_cents;
     t.methods_cents += l.amount_cents;
+  }
+  for (const l of c.coins ?? []) {
+    const f = fund(l.fund_id);
+    f.coins_cents += l.amount_cents;
+    f.cash_cents += l.amount_cents;
+    f.total_cents += l.amount_cents;
+    t.cash_cents += l.amount_cents;
   }
   for (const l of c.envelopes) {
     fund(l.fund_id).envelopes += l.quantity;
@@ -194,7 +209,7 @@ const joinPt = (items: string[]) =>
  * Gera o texto da contagem no formato usado pela igreja (para colar no WhatsApp).
  * Mostra cada fundo que tem algum valor, com todas as cédulas ativas.
  */
-export function buildReportText(service: LinkedService, count: Pick<CountInput, "cash" | "methods" | "envelopes">, opts: FinanceOptions): string {
+export function buildReportText(service: LinkedService, count: Pick<CountInput, "cash" | "methods" | "envelopes" | "coins">, opts: FinanceOptions): string {
   const t = countTotals(count);
   const funds = [...opts.funds].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
   const methods = [...opts.methods].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
@@ -223,6 +238,10 @@ export function buildReportText(service: LinkedService, count: Pick<CountInput, 
     for (const [v, kind] of rows) {
       const q = count.cash.find((l) => l.fund_id === f.id && l.value_cents === v)?.quantity ?? 0;
       lines.push(`${formatMoney(v).padStart(width, " ")} - ${formatMoney(v * q)} (Quantidade de ${kind === "moeda" ? "moedas" : "cédulas"}: ${q})`);
+    }
+    if (ft.coins_cents > 0) {
+      lines.push("");
+      lines.push(`Valor total em moedas: ${formatMoney(ft.coins_cents)}`);
     }
     lines.push("");
     lines.push(`*TOTAL ${upper(f.name)}: ${formatMoney(ft.cash_cents)}*`);
