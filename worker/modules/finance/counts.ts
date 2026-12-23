@@ -47,7 +47,7 @@ countRoutes.get("/services/export.csv", async (c) => {
   const header = [
     "Data", "Dia", "Horário", "Culto", "Evento", "Público total", "Situação",
     ...funds.map((fd) => `Total ${fd.name}`),
-    "Dinheiro", ...methods.flatMap((m) => [`${m.name} (valor)`, `${m.name} (comprovantes)`]),
+    "Dinheiro", "Moedas (valor)", ...methods.flatMap((m) => [`${m.name} (valor)`, `${m.name} (comprovantes)`]),
     "Total arrecadado", "Valor por pessoa", "Envelopes", "Contado por",
   ];
   const lines = [header.map(esc).join(";")];
@@ -59,6 +59,7 @@ countRoutes.get("/services/export.csv", async (c) => {
         r.attendance_total, t ? "Lançado" : "Pendente",
         ...funds.map((fd) => (t ? money(t.by_fund[fd.id]?.total_cents ?? 0) : "")),
         t ? money(t.cash_cents) : "",
+        t ? money(Object.values(t.by_fund).reduce((a, f) => a + f.coins_cents, 0)) : "",
         ...methods.flatMap((m) => (t ? [money(t.by_method[m.id]?.amount_cents ?? 0), t.by_method[m.id]?.quantity ?? 0] : ["", ""])),
         t ? money(t.total_cents) : "",
         t && r.attendance_total ? money(Math.round(t.total_cents / r.attendance_total)) : "",
@@ -123,6 +124,10 @@ const countSchema = z.object({
     )
     .max(200),
   envelopes: z.array(z.object({ fund_id: z.number().int().positive(), quantity: qty })).max(50),
+  coins: z
+    .array(z.object({ fund_id: z.number().int().positive(), amount_cents: z.number().int().min(0, "Valores não podem ser negativos.").max(MAX_CENTS, "Valor muito alto.") }))
+    .max(50)
+    .default([]),
 });
 type CountBody = z.infer<typeof countSchema>;
 
@@ -134,7 +139,7 @@ async function normalize(db: D1Database, body: CountBody, existing: FinanceCount
   const denoms = new Map(opts.denominations.map((d) => [d.value_cents, d]));
   // linhas que já estavam na contagem continuam válidas mesmo se o item foi desativado depois
   const had = {
-    fund: new Set(existing ? [...existing.cash, ...existing.methods, ...existing.envelopes].map((l) => l.fund_id) : []),
+    fund: new Set(existing ? [...existing.cash, ...existing.methods, ...existing.envelopes, ...(existing.coins ?? [])].map((l) => l.fund_id) : []),
     method: new Set(existing?.methods.map((l) => l.method_id) ?? []),
     denom: new Map(existing?.cash.map((l) => [l.value_cents, l.kind]) ?? []),
   };
@@ -174,8 +179,15 @@ async function normalize(db: D1Database, body: CountBody, existing: FinanceCount
       once(`e${l.fund_id}`);
       return l;
     });
-  if (!cash.length && !methodLines.length && !envelopes.length) throw badRequest("Preencha ao menos um valor da contagem.");
-  return { cash, methods: methodLines, envelopes };
+  const coins = body.coins
+    .filter((l) => l.amount_cents > 0)
+    .map((l) => {
+      checkFund(l.fund_id);
+      once(`o${l.fund_id}`);
+      return l;
+    });
+  if (!cash.length && !methodLines.length && !envelopes.length && !coins.length) throw badRequest("Preencha ao menos um valor da contagem.");
+  return { cash, methods: methodLines, envelopes, coins };
 }
 
 function lineStatements(db: D1Database, countId: number, lines: Awaited<ReturnType<typeof normalize>>) {
@@ -183,6 +195,10 @@ function lineStatements(db: D1Database, countId: number, lines: Awaited<ReturnTy
     db.prepare(`DELETE FROM fin_count_cash WHERE count_id = ?`).bind(countId),
     db.prepare(`DELETE FROM fin_count_methods WHERE count_id = ?`).bind(countId),
     db.prepare(`DELETE FROM fin_count_envelopes WHERE count_id = ?`).bind(countId),
+    db.prepare(`DELETE FROM fin_count_coins WHERE count_id = ?`).bind(countId),
+    ...lines.coins.map((l) =>
+      db.prepare(`INSERT INTO fin_count_coins (count_id, fund_id, amount_cents) VALUES (?, ?, ?)`).bind(countId, l.fund_id, l.amount_cents),
+    ),
     ...lines.cash.map((l) =>
       db.prepare(`INSERT INTO fin_count_cash (count_id, fund_id, value_cents, kind, quantity) VALUES (?, ?, ?, ?, ?)`)
         .bind(countId, l.fund_id, l.value_cents, l.kind, l.quantity),

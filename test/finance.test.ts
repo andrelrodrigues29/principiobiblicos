@@ -89,6 +89,33 @@ describe("contagem", () => {
     );
   });
 
+  it("valor total em moedas (exemplo de 20/12/2026, 10:00)", () => {
+    const count = {
+      cash: [
+        { fund_id: 1, value_cents: 200, kind: "cedula" as const, quantity: 13 },
+        { fund_id: 1, value_cents: 500, kind: "cedula" as const, quantity: 1 },
+        { fund_id: 1, value_cents: 1000, kind: "cedula" as const, quantity: 2 },
+        { fund_id: 1, value_cents: 2000, kind: "cedula" as const, quantity: 3 },
+        { fund_id: 1, value_cents: 5000, kind: "cedula" as const, quantity: 4 },
+      ],
+      coins: [{ fund_id: 1, amount_cents: 350 }],
+      methods: [{ fund_id: 1, method_id: 1, quantity: 3, amount_cents: 26500 }],
+      envelopes: [{ fund_id: 1, quantity: 17 }],
+    };
+    const t = countTotals(count);
+    expect(t.cash_cents).toBe(31450);
+    expect(t.by_fund[1].coins_cents).toBe(350);
+    expect(t.total_cents).toBe(57950);
+    const txt = buildReportText({ ...culto, start_time: "10:00" }, count, opts);
+    expect(txt).toContain("*Culto de domingo - manhã - 10:00*");
+    expect(txt).toContain(" 50,00 - 200,00 (Quantidade de cédulas: 4)\n100,00 - 0,00 (Quantidade de cédulas: 0)\n200,00 - 0,00 (Quantidade de cédulas: 0)\n\nValor total em moedas: 3,50\n\n*TOTAL OFERTAS: 314,50*");
+    expect(txt).toContain("Comprovantes cartão: 3\n*TOTAL CARTÃO: 265,00*");
+    expect(txt).toContain("*Total de dinheiro e cartão: 579,50*");
+    expect(txt).toContain("TOTAL ENVELOPES: 17");
+    // sem moedas, a linha não aparece
+    expect(buildReportText(culto, exemplo, opts)).not.toContain("moedas");
+  });
+
   it("com dízimos e PIX", () => {
     const txt = buildReportText(
       { ...culto, start_time: "10:00", service_date: "2026-12-23", event_name: "Santa Ceia" },

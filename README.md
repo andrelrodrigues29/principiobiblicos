@@ -21,7 +21,7 @@ Módulos disponíveis:
 
 **Financeiro (dízimos e ofertas)**
 - Cada contagem é **vinculada a um culto registrado** no módulo de público (mesma sede, data e horário). Se o culto ainda não foi registrado, o sistema leva ao registro e volta direto para a contagem
-- Lançamento por fundo (**Ofertas**, **Dízimos** e outros que você criar): quantidade de **cédulas e moedas** (o sistema calcula os valores), **cartão** (comprovantes + valor total), PIX ou outras formas, e **envelopes**
+- Lançamento por fundo (**Ofertas**, **Dízimos** e outros que você criar): quantidade de **cédulas** (o sistema calcula os valores), **valor total em moedas**, **cartão** (comprovantes + valor total), PIX ou outras formas, e **envelopes**
 - Total em tempo real e **relatório pronto para o WhatsApp**, no formato usado na contagem (botões Copiar e WhatsApp)
 - Painel com total arrecadado, comparação com o período anterior, média por culto, **valor por pessoa** (total ÷ público do culto), arrecadação por fundo e por forma de recebimento, por tipo de culto, e cultos ainda sem contagem
 - Lista de contagens com situação (lançada / pendente) e exportação para Excel (CSV)
