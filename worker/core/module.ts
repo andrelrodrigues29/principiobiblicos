@@ -1,5 +1,6 @@
 import type { Hono } from "hono";
 import type { AppEnv } from "./env";
+import type { ReportSource } from "../modules/reports/registry";
 
 /**
  * Contrato de um módulo do servidor. Cada módulo é autocontido:
@@ -11,4 +12,6 @@ export interface ServerModule {
   /** Prefixo montado sob /api, ex.: "/attendance" */
   basePath: string;
   routes: Hono<AppEnv>;
+  /** Fontes de dados que o módulo publica para o módulo de Relatórios (opcional). */
+  reportSources?: ReportSource[];
 }

@@ -1,3 +1,4 @@
+import { adminReportSources } from "./reportSources";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../../core/env";
@@ -315,4 +316,4 @@ routes.get("/audit", requirePermission("admin.audit"), async (c) => {
   });
 });
 
-export const adminModule: ServerModule = { id: "admin", basePath: "/admin", routes };
+export const adminModule: ServerModule = { id: "admin", basePath: "/admin", routes, reportSources: adminReportSources };

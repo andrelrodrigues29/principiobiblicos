@@ -28,6 +28,16 @@ Módulos disponíveis:
 - Tudo configurável: fundos, cédulas e moedas, formas de recebimento (desativar preserva o histórico)
 - Um culto com contagem lançada não pode ser excluído sem antes excluir a contagem; toda alteração vai para a auditoria
 
+**Relatórios personalizados**
+- Construtor de relatórios com **prévia ao vivo**: escolha a fonte de dados, as colunas, como agrupar (dia, semana, mês, trimestre, ano, dia da semana, mês do ano), o cálculo de cada valor (soma, média, mínimo, máximo, contagem, contagem de distintos) e a visualização (tabela, barras, barras empilhadas, horizontais, linhas, área, pizza ou indicadores)
+- **Fórmulas** entre colunas, como numa planilha: `[Total arrecadado] / [Público total]`, `round([Visitantes] / [Público total] * 100, 1)`, com `if`, `min`, `max`, `coalesce`
+- **Filtros** sobre os dados (antes de agrupar) e sobre o resultado (ex.: só meses acima de R$ 10.000), ordenação, “top N”, linha de total, colunas ocultas, títulos e formatos (R$, %, número, casas decimais)
+- Período relativo (este mês, últimos 12 meses, ano passado...) ou personalizado; quem abre o relatório pode trocar o período e a sede na hora
+- **Exportação para PDF** (com o gráfico, cabeçalho, filtros e paginação), **Excel .xlsx** (números de verdade, formatos de R$ e data, filtro e cabeçalho congelado) e CSV
+- Relatórios privados ou compartilhados, 8 **modelos prontos** para duplicar e personalizar, e auditoria de criação, alteração e exportação
+- Fontes atuais: cultos (público), contagens de ofertas, lançamentos por fundo e forma, auditoria, usuários e perfis, e-mails enviados. **Módulos futuros publicam suas próprias fontes** e aparecem no construtor automaticamente
+- Cada pessoa só vê dados dos módulos e sedes a que tem acesso, mesmo em relatórios compartilhados
+
 **E-mail do relatório de contagem**
 - Ao salvar a contagem de ofertas de um culto, o **relatório completo** (público + dízimos e ofertas, no mesmo formato do WhatsApp) é enviado por e-mail para quem tem o perfil **“Receber e-mail de contagem”** na sede (ou em todas as sedes)
 - Correções da contagem ou do público de um culto já lançado são **reenviadas marcadas como CORRIGIDO**
@@ -124,6 +134,31 @@ npm run deploy
 ### Verificação no GitHub
 
 O workflow `.github/workflows/ci.yml` roda verificação de tipos, testes e build em todo pull request e na `main`. Ele não publica nada — quem publica é a Cloudflare.
+
+## Relatórios para módulos novos
+
+Cada módulo do servidor pode publicar fontes de dados para o módulo de Relatórios. Basta declarar `reportSources` no `ServerModule` (exemplo completo em `worker/modules/finance/reportSources.ts`):
+
+```ts
+export const membrosModule: ServerModule = {
+  id: "members", basePath: "/members", routes,
+  reportSources: [{
+    id: "members.people", label: "Membros", module: "members", moduleLabel: "Membros",
+    description: "Uma linha por membro.",
+    permission: "members.view",          // quem pode ler os dados
+    campusScoped: true,                  // a subconsulta precisa ter a coluna campus_id
+    dateField: "joined_at",              // campo usado pelo filtro de período
+    from: "SELECT m.id, m.campus_id, m.name, m.joined_at, m.birth_date FROM members m",
+    fields: () => [
+      dim("name", "Nome", "t.name"),
+      dim("joined_at", "Data de entrada", "t.joined_at", "date"),
+      measure("people", "Membros", "t.id", "number", { defaultAgg: "count" }),
+    ],
+  }],
+};
+```
+
+O construtor, os filtros, os gráficos e as exportações passam a funcionar com os novos dados sem nenhuma outra mudança. Campos podem ser gerados a partir do banco (como as métricas de público e os fundos do financeiro), então itens configuráveis aparecem nos relatórios assim que forem criados.
 
 ## Importando o histórico (planilha ou outro sistema)
 
