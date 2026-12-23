@@ -2,7 +2,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../../core/env";
 import { assertCan, campusFromQuery, getAccess, getUser } from "../../core/auth";
-import { badRequest, conflict, forbidden, isUniqueViolation, notFound, parseId, parseJson } from "../../core/http";
+import { badRequest, conflict, forbidden, isForeignKeyViolation, isUniqueViolation, notFound, parseId, parseJson } from "../../core/http";
 import { audit } from "../../core/audit";
 import { isValidIsoDate, todayIso, addDays, formatDateBR, WEEKDAYS } from "../../../shared/dates";
 import { buildSummary, type Grouping } from "../../../shared/summary";
@@ -235,7 +235,13 @@ recordRoutes.delete("/records/:id", async (c) => {
   const existing = await getRecord(c.env.DB, id);
   if (!existing) throw notFound();
   assertCan(c, "attendance.delete", existing.campus_id);
-  await c.env.DB.prepare(`DELETE FROM att_records WHERE id = ?`).bind(id).run();
+  try {
+    await c.env.DB.prepare(`DELETE FROM att_records WHERE id = ?`).bind(id).run();
+  } catch (e) {
+    // outro módulo (ex.: contagem de ofertas) está vinculado a este culto
+    if (isForeignKeyViolation(e)) throw conflict("Este culto tem uma contagem de dízimos e ofertas vinculada. Exclua a contagem no Financeiro antes.");
+    throw e;
+  }
   await audit(c, { module: "attendance", action: "delete", entity: "record", entityId: id, campusId: existing.campus_id, details: existing });
   return c.json({ ok: true });
 });

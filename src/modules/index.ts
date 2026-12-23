@@ -1,5 +1,6 @@
 import type { WebModule } from "@/core/module";
 import { attendanceModule } from "./attendance";
+import { financeModule } from "./finance";
 import { adminModule } from "./admin";
 import { accountModule } from "./account";
 
@@ -8,4 +9,4 @@ import { accountModule } from "./account";
  * Para adicionar um módulo: crie src/modules/<nome>/index.tsx exportando um
  * WebModule e inclua-o aqui.
  */
-export const webModules: WebModule[] = [attendanceModule, adminModule, accountModule];
+export const webModules: WebModule[] = [attendanceModule, financeModule, adminModule, accountModule];

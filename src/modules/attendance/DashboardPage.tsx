@@ -8,21 +8,9 @@ import { useAsync, useLocalStorage } from "@/core/hooks";
 import { Button, Card, EmptyState, ErrorBox, PageHeader, Spinner, Table, Td, Th, fmtNumber, Select } from "@/core/ui";
 import { formatDateBR, WEEKDAYS, WEEKDAYS_SHORT, todayIso, addDays } from "@shared/dates";
 import type { AttendanceSummary, SummaryKpi } from "@shared/types";
-import { PeriodFilter, ServiceTypeFilter, resolvePeriod, useAttendanceOptions, type PeriodId } from "./shared";
+import { PeriodFilter, ServiceTypeFilter, bucketLabel, resolvePeriod, useAttendanceOptions, type PeriodId } from "./shared";
 
 const SERIES = "#257de0";
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-
-function bucketLabel(bucket: string, group: string, long = false) {
-  if (group === "month") {
-    const [y, m] = bucket.split("-");
-    return long ? `${MONTHS[Number(m) - 1]}/${y}` : `${MONTHS[Number(m) - 1]}/${y.slice(2)}`;
-  }
-  const [, m, d] = bucket.split("-");
-  if (group === "week") return long ? `Semana de ${formatDateBR(bucket)}` : `${d}/${m}`;
-  return long ? formatDateBR(bucket) : `${d}/${m}`;
-}
-
 function Delta({ kpi }: { kpi: SummaryKpi }) {
   if (kpi.previousAverage == null || kpi.previousAverage === 0) {
     return <span className="text-xs text-slate-400">sem período anterior</span>;

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { api } from "@/core/api";
 import { useAsync } from "@/core/hooks";
 import { Select } from "@/core/ui";
-import { addDays, todayIso } from "@shared/dates";
+import { addDays, formatDateBR, todayIso } from "@shared/dates";
 import type { Metric, Schedule, ServiceType } from "@shared/types";
 
 export interface AttendanceOptions {
@@ -91,3 +91,16 @@ export function useSortedMetrics(metrics: Metric[] | undefined, onlyActive = tru
 
 /** Paleta categórica validada (segura para daltonismo), na ordem de uso. */
 export const PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
+
+/** Rótulo do agrupamento dos gráficos (dia / semana / mês). */
+export const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+export function bucketLabel(bucket: string, group: string, long = false) {
+  if (group === "month") {
+    const [y, m] = bucket.split("-");
+    return long ? `${MONTHS[Number(m) - 1]}/${y}` : `${MONTHS[Number(m) - 1]}/${y.slice(2)}`;
+  }
+  const [, m, d] = bucket.split("-");
+  if (group === "week") return long ? `Semana de ${formatDateBR(bucket)}` : `${d}/${m}`;
+  return long ? formatDateBR(bucket) : `${d}/${m}`;
+}

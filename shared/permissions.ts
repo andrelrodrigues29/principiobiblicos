@@ -36,6 +36,18 @@ export const PERMISSION_CATALOG: ModulePermissions[] = [
     ],
   },
   {
+    module: "finance",
+    label: "Financeiro (dízimos e ofertas)",
+    permissions: [
+      { key: "finance.view", label: "Consultar contagens e painel financeiro" },
+      { key: "finance.create", label: "Lançar contagem de dízimos e ofertas" },
+      { key: "finance.edit", label: "Corrigir contagens" },
+      { key: "finance.delete", label: "Excluir contagens" },
+      { key: "finance.export", label: "Exportar dados financeiros (CSV)" },
+      { key: "finance.settings", label: "Configurar fundos, cédulas e formas de pagamento" },
+    ],
+  },
+  {
     module: "admin",
     label: "Administração",
     permissions: [
