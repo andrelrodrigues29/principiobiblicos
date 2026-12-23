@@ -9,6 +9,7 @@
 | Excluir registros (`attendance.delete`) | ✅ |  | ✅ |  |  |
 | Exportar CSV (`attendance.export`) | ✅ | ✅ | ✅ |  |  |
 | Configurar cultos, agenda e métricas (`attendance.settings`) | ✅ |  | ✅ |  |  |
+| Importar histórico (`attendance.import`) | ✅ |  |  |  |  |
 | Gerenciar sedes (`admin.campuses`) | ✅ |  |  |  |  |
 | Gerenciar usuários (`admin.users`) | ✅ |  |  |  |  |
 | Gerenciar perfis (`admin.roles`) | ✅ |  |  |  |  |

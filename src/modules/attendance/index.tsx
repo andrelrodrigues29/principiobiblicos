@@ -4,6 +4,7 @@ import { DashboardPage } from "./DashboardPage";
 import { RecordsPage } from "./RecordsPage";
 import { RecordFormPage } from "./RecordFormPage";
 import { SettingsPage } from "./SettingsPage";
+import { ImportPage } from "./ImportPage";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/core/auth";
 
@@ -30,5 +31,6 @@ export const attendanceModule: WebModule = {
     { path: "/cultos/registros/novo", element: <RecordFormPage key="novo" />, permission: "attendance.create" },
     { path: "/cultos/registros/:id", element: <RecordFormPage />, permission: "attendance.view" },
     { path: "/cultos/configuracoes", element: <SettingsPage />, permission: "attendance.view" },
+    { path: "/cultos/importar", element: <ImportPage />, permission: "attendance.import" },
   ],
 };

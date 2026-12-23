@@ -7,7 +7,7 @@ import type { Paginated } from "@shared/types";
 
 interface AuditRow { id: number; created_at: string; module: string; action: string; entity: string | null; entity_id: string | null; details: string | null; user_name: string | null; campus_name: string | null }
 
-const ACTIONS: Record<string, string> = { create: "Criou", update: "Alterou", delete: "Excluiu", export: "Exportou", setup: "Configurou", change_password: "Trocou a senha" };
+const ACTIONS: Record<string, string> = { create: "Criou", update: "Alterou", delete: "Excluiu", export: "Exportou", import: "Importou", setup: "Configurou", change_password: "Trocou a senha" };
 const ENTITIES: Record<string, string> = { record: "registro de culto", service_type: "tipo de culto", schedule: "horário", metric: "métrica", user: "usuário", role: "perfil", campus: "sede" };
 
 export function AuditPage() {

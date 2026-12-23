@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ClipboardList, Download, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardList, Download, FileUp, Plus } from "lucide-react";
 import { api, buildUrl } from "@/core/api";
 import { useAuth } from "@/core/auth";
 import { useAsync, useLocalStorage } from "@/core/hooks";
@@ -36,6 +36,9 @@ export function RecordsPage() {
         description="Contagem de pessoas em cada culto"
         actions={
           <>
+            {can("attendance.import") && (
+              <Link to="/cultos/importar"><Button variant="secondary" icon={<FileUp className="size-4" />}>Importar histórico</Button></Link>
+            )}
             {can("attendance.export") && (
               <a href={exportUrl}><Button variant="secondary" icon={<Download className="size-4" />}>Exportar CSV</Button></a>
             )}
