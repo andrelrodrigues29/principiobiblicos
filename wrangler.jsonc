@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Nome do Worker na sua conta Cloudflare (URL: https://<name>.<sua-conta>.workers.dev)
-  "name": "gestao-igreja",
+  "name": "principiobiblicos",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],

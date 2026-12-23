@@ -76,9 +76,9 @@ Em *Workers & Pages → (seu Worker) → Settings → Build*:
 
 > ⚠️ O **Deploy command** precisa ser `npm run deploy` (e não o padrão `npx wrangler deploy`): é ele que cria/atualiza as tabelas do banco antes e depois de publicar. Com o padrão, o site sobe mas o banco fica sem tabelas.
 
-> O nome do Worker na Cloudflare deve ser o mesmo do campo `name` em `wrangler.jsonc` (`gestao-igreja`). Se você criou o Worker com outro nome (ex.: `principiobiblicos`), altere o `name` no `wrangler.jsonc` para o mesmo nome.
+> O nome do Worker na Cloudflare (`principiobiblicos`) é o mesmo do campo `name` em `wrangler.jsonc`. Se um dia renomear o Worker, altere esse campo também.
 
-Depois do primeiro deploy, abra o endereço do Worker (`https://<nome>.<sua-conta>.workers.dev`). Aparece a **Configuração inicial**: cadastre a sede e o administrador geral.
+Depois do primeiro deploy, abra o endereço do Worker (`https://principiobiblicos.<sua-conta>.workers.dev`). Aparece a **Configuração inicial**: cadastre a sede e o administrador geral.
 
 Para usar um domínio próprio (ex.: `gestao.suaigreja.com.br`): *Workers → (seu Worker) → Settings → Domains & Routes*.
 
