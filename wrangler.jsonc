@@ -25,6 +25,9 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Envio de e-mail pelo Cloudflare Email Routing (relatório de contagem).
+  // Só entrega para endereços verificados em Email Routing → Destination addresses.
+  "send_email": [{ "name": "EMAIL" }],
   "vars": {
     "APP_NAME": "Gestão Igreja",
     "SESSION_DAYS": "14"

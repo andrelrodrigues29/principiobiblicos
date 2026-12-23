@@ -132,14 +132,15 @@ export function CountFormPage() {
     setBusy(true);
     setError(null);
     try {
-      const r = await api.put<{ service: LinkedService; count: FinanceCount }>(`/finance/records/${recordId}`, {
+      const r = await api.put<{ service: LinkedService; count: FinanceCount; notified?: number }>(`/finance/records/${recordId}`, {
         counted_by: input.counted_by, notes: input.notes,
         cash: input.cash.map(({ fund_id, value_cents, quantity }) => ({ fund_id, value_cents, quantity })),
         methods: input.methods, envelopes: input.envelopes, coins: input.coins,
       });
       setCount(r.count);
       setForm(toForm(r.count));
-      toast(count ? "Contagem atualizada." : "Contagem lançada.");
+      const mail = r.notified ? ` Relatório enviado por e-mail para ${r.notified} pessoa(s)${count ? " (marcado como corrigido)" : ""}.` : "";
+      toast((count ? "Contagem atualizada." : "Contagem lançada.") + mail);
       document.getElementById("relatorio")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao salvar.");
