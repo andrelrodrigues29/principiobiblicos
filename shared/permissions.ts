@@ -48,6 +48,16 @@ export const PERMISSION_CATALOG: ModulePermissions[] = [
     ],
   },
   {
+    module: "reports",
+    label: "Relatórios",
+    permissions: [
+      { key: "reports.view", label: "Ver relatórios compartilhados e modelos" },
+      { key: "reports.create", label: "Criar e editar os próprios relatórios" },
+      { key: "reports.export", label: "Exportar relatórios (PDF, Excel, CSV)" },
+      { key: "reports.manage", label: "Gerenciar todos os relatórios e modelos", global: true },
+    ],
+  },
+  {
     module: "notifications",
     label: "Notificações",
     permissions: [

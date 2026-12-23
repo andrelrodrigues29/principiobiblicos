@@ -4,6 +4,8 @@ import { adminModule } from "./admin";
 import { attendanceModule } from "./attendance";
 import { financeModule } from "./finance";
 import { notificationsModule } from "./notifications";
+import { reportsModule } from "./reports";
+import { registerReportSource } from "./reports/registry";
 
 /**
  * Registro de módulos do servidor.
@@ -11,5 +13,9 @@ import { notificationsModule } from "./notifications";
  *   1. crie worker/modules/<nome>/index.ts exportando um ServerModule
  *   2. declare as permissões em shared/permissions.ts
  *   3. adicione-o nesta lista (e uma migração em migrations/ se tiver tabelas)
+ *   4. (opcional) declare `reportSources` para os dados aparecerem em Relatórios
  */
-export const serverModules: ServerModule[] = [authModule, adminModule, attendanceModule, financeModule, notificationsModule];
+export const serverModules: ServerModule[] = [authModule, adminModule, attendanceModule, financeModule, notificationsModule, reportsModule];
+
+// Fontes de dados publicadas pelos módulos ficam disponíveis no módulo de Relatórios.
+for (const m of serverModules) m.reportSources?.forEach(registerReportSource);
