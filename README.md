@@ -2,7 +2,9 @@
 
 Sistema web de gestão de igreja, **modular**, com **controle de acesso por perfis e sedes**, rodando na **Cloudflare** (Workers + banco D1) com código no GitHub.
 
-O primeiro módulo é o **Público dos cultos**: contagem de pessoas em cada culto, substituindo a planilha do Google Forms.
+Módulos disponíveis:
+- **Público dos cultos**: contagem de pessoas em cada culto, substituindo a planilha do Google Forms.
+- **Financeiro**: contagem de dízimos e ofertas de cada culto, vinculada ao registro de público.
 
 ## O que já está pronto
 
@@ -17,9 +19,18 @@ O primeiro módulo é o **Público dos cultos**: contagem de pessoas em cada cul
 - Valor em branco é "não contado", diferente de zero — as médias não são distorcidas
 - Importação do histórico (planilha antiga ou outro sistema) pela tela, com modelo de arquivo, prévia e limpeza automática dos dados
 
+**Financeiro (dízimos e ofertas)**
+- Cada contagem é **vinculada a um culto registrado** no módulo de público (mesma sede, data e horário). Se o culto ainda não foi registrado, o sistema leva ao registro e volta direto para a contagem
+- Lançamento por fundo (**Ofertas**, **Dízimos** e outros que você criar): quantidade de **cédulas e moedas** (o sistema calcula os valores), **cartão** (comprovantes + valor total), PIX ou outras formas, e **envelopes**
+- Total em tempo real e **relatório pronto para o WhatsApp**, no formato usado na contagem (botões Copiar e WhatsApp)
+- Painel com total arrecadado, comparação com o período anterior, média por culto, **valor por pessoa** (total ÷ público do culto), arrecadação por fundo e por forma de recebimento, por tipo de culto, e cultos ainda sem contagem
+- Lista de contagens com situação (lançada / pendente) e exportação para Excel (CSV)
+- Tudo configurável: fundos, cédulas e moedas, formas de recebimento (desativar preserva o histórico)
+- Um culto com contagem lançada não pode ser excluído sem antes excluir a contagem; toda alteração vai para a auditoria
+
 **Plataforma**
 - **Multi-sede**: cada sede tem seus cultos, agenda e registros; usuários veem só as sedes a que têm acesso
-- **Perfis configuráveis**: Administrador, Pastor/Liderança, Secretaria, Voluntário de contagem e Visualizador já vêm prontos; o administrador cria outros e marca as permissões de cada um
+- **Perfis configuráveis**: Administrador, Pastor/Liderança, Secretaria, Tesouraria, Voluntário de contagem e Visualizador já vêm prontos; o administrador cria outros e marca as permissões de cada um
 - Perfis atribuídos **por sede** (ex.: Secretaria na Sede Central, Visualizador na Congregação Norte)
 - Voluntários corrigem o próprio lançamento em até 24h sem precisar de permissão de edição
 - **Auditoria**: toda criação, alteração, exclusão e exportação fica registrada (quem, quando, antes/depois)
@@ -34,11 +45,13 @@ worker/                 API (Cloudflare Worker + Hono)
     auth/               login, configuração inicial, troca de senha
     admin/              sedes, usuários, perfis, auditoria
     attendance/         público dos cultos (registros, indicadores, configurações)
+    finance/            dízimos e ofertas (contagens por culto, painel, configurações)
     index.ts            ← registro de módulos do servidor
 src/                    Front-end (React + Tailwind), servido pelo mesmo Worker
   core/                 layout, menu, cliente da API, componentes de interface
   modules/
     attendance/         painel, registros, formulário, configurações
+    finance/            painel, lançamento, contagens, configurações
     admin/              telas de administração
     account/            minha conta
     index.ts            ← registro de módulos do front-end
@@ -145,3 +158,5 @@ Acesse http://localhost:5173 (a API local roda na porta 8787). Outros comandos:
 - **Público total = Pessoas no templo + Voluntários** (igual à tabela dinâmica da planilha). Crianças não somam porque ficam no ministério infantil. Para mudar, edite a métrica em *Configurações → Métricas → Soma no público total*.
 - **Métricas valem para todas as sedes**, para permitir comparação entre elas. Tipos de culto e agenda são por sede.
 - A semana do painel vai de segunda a domingo (o culto de domingo fecha a semana).
+- **Valores em dinheiro são guardados em centavos** (inteiros), sem erro de arredondamento. A contagem guarda o valor de face de cada cédula, então desativar ou excluir uma cédula não altera o histórico.
+- **Valor por pessoa** = total arrecadado ÷ público total dos cultos que têm contagem lançada.

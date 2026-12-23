@@ -22,6 +22,7 @@ export function AuditPage() {
         <Select className="w-auto" value={module} onChange={(e) => { setModule(e.target.value); setPage(1); }} aria-label="Módulo">
           <option value="">Todos os módulos</option>
           <option value="attendance">Público dos cultos</option>
+          <option value="finance">Financeiro</option>
           <option value="admin">Administração</option>
           <option value="auth">Acesso</option>
         </Select>

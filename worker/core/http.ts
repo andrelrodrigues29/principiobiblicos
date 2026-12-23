@@ -56,3 +56,7 @@ export function bools<T extends Record<string, unknown>>(row: T, keys: (keyof T)
 export function isUniqueViolation(err: unknown): boolean {
   return err instanceof Error && /UNIQUE constraint failed/i.test(err.message);
 }
+
+export function isForeignKeyViolation(err: unknown): boolean {
+  return err instanceof Error && /FOREIGN KEY constraint failed/i.test(err.message);
+}

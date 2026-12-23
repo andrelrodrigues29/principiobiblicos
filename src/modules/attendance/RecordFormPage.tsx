@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CalendarClock, Save, Trash2 } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, CalendarClock, HandCoins, Save, Trash2 } from "lucide-react";
 import { api } from "@/core/api";
 import { useAuth } from "@/core/auth";
 import { Button, Card, ErrorBox, Field, Input, PageHeader, Select, Spinner, Textarea, cx, fmtNumber, useFeedback } from "@/core/ui";
@@ -22,6 +22,8 @@ const CATEGORY_LABEL: Record<Metric["category"], string> = { pessoas: "Pessoas",
 
 export function RecordFormPage() {
   const { id } = useParams();
+  const [params] = useSearchParams();
+  const thenFinance = params.get("depois") === "financeiro";
   const isNew = !id || id === "novo";
   const navigate = useNavigate();
   const { campus, me, can } = useAuth();
@@ -30,7 +32,7 @@ export function RecordFormPage() {
   const metrics = useSortedMetrics(options.data?.metrics);
   const [record, setRecord] = useState<AttendanceRecord | null>(null);
   const [form, setForm] = useState<FormState>({
-    service_date: todayIso(),
+    service_date: (isNew && params.get("data") && isValidIsoDate(params.get("data")!) ? params.get("data")! : todayIso()),
     start_time: "",
     service_type_id: "",
     event_name: "",
@@ -109,10 +111,13 @@ export function RecordFormPage() {
       values,
     };
     try {
-      if (isNew) await api.post("/attendance/records", body);
-      else await api.put(`/attendance/records/${id}`, body);
+      const saved = isNew
+        ? await api.post<AttendanceRecord>("/attendance/records", body)
+        : await api.put<AttendanceRecord>(`/attendance/records/${id}`, body);
       toast(isNew ? "Culto registrado com sucesso." : "Registro atualizado.");
-      if (another) {
+      if (thenFinance && can("finance.create")) {
+        navigate(`/financeiro/cultos/${saved.id}`);
+      } else if (another) {
         setForm((f) => ({ ...f, start_time: "", service_type_id: "", event_name: "", notes: "", values: {} }));
         document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
       } else navigate("/cultos/registros");
@@ -148,7 +153,14 @@ export function RecordFormPage() {
       <PageHeader
         title={isNew ? "Registrar culto" : "Registro de culto"}
         description={isNew ? `Contagem de pessoas · ${campus?.name}` : `${formatDateBR(form.service_date)} · ${form.start_time}`}
-        actions={<Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate(-1)}>Voltar</Button>}
+        actions={
+          <>
+            {!isNew && can("finance.view") && (
+              <Link to={`/financeiro/cultos/${id}`}><Button variant="secondary" icon={<HandCoins className="size-4" />}>Dízimos e ofertas</Button></Link>
+            )}
+            <Button variant="ghost" icon={<ArrowLeft className="size-4" />} onClick={() => navigate(-1)}>Voltar</Button>
+          </>
+        }
       />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
 

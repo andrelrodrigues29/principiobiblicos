@@ -13,6 +13,8 @@ function Home() {
   const { can } = useAuth();
   if (can("dashboard.view")) return <DashboardPage />;
   if (can("attendance.create")) return <Navigate to="/cultos/registros/novo" replace />;
+  if (can("finance.create")) return <Navigate to="/financeiro/lancar" replace />;
+  if (can("finance.view")) return <Navigate to="/financeiro" replace />;
   return <Navigate to="/cultos/registros" replace />;
 }
 
