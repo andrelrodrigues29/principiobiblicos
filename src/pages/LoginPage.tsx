@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { api } from "@/core/api";
 import { useAuth } from "@/core/auth";
+import { useBranding } from "@/core/branding";
 import { Button, ErrorBox, Field, Input } from "@/core/ui";
 import { AuthCard } from "./AuthCard";
 
 export function LoginPage() {
+  const { branding } = useBranding();
   const { refresh } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,7 +28,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthCard title="Gestão Igreja" subtitle="Entre com seu e-mail e senha">
+    <AuthCard title={branding.display_name} subtitle="Entre com seu e-mail e senha">
       <form onSubmit={submit} className="space-y-4">
         {error && <ErrorBox message={error} />}
         <Field label="E-mail">

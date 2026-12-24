@@ -58,6 +58,13 @@ export const PERMISSION_CATALOG: ModulePermissions[] = [
     ],
   },
   {
+    module: "branding",
+    label: "Aparência",
+    permissions: [
+      { key: "branding.manage", label: "Personalizar a aparência da sede (cores, logo e nome)" },
+    ],
+  },
+  {
     module: "notifications",
     label: "Notificações",
     permissions: [

@@ -3,6 +3,7 @@ import type { AppEnv, Env } from "../../core/env";
 import { buildServiceEmail, type EmailContent } from "../../../shared/notifications";
 import { listMetrics, getRecord } from "../attendance/repo";
 import { getLinkedService, loadCountsByRecord, loadOptions } from "../finance/repo";
+import { effectiveBranding } from "../branding";
 
 export interface EmailSettings {
   enabled: boolean;
@@ -114,9 +115,10 @@ export async function sendServiceReport(c: Context<AppEnv>, recordId: number, co
   const recipients = await listRecipients(db, service.campus_id);
   const unique = [...new Map(recipients.map((r) => [r.email.toLowerCase(), r])).values()];
   if (!unique.length) return 0;
-  const [record, metrics, options] = await Promise.all([getRecord(db, recordId), listMetrics(db), loadOptions(db)]);
+  const [record, metrics, options, brand] = await Promise.all([getRecord(db, recordId), listMetrics(db), loadOptions(db), effectiveBranding(db, service.campus_id)]);
   const content = buildServiceEmail({
-    appName: env.APP_NAME,
+    appName: brand.display_name,
+    brandColor: brand.primary_color,
     service,
     metrics,
     attendance: record?.values ?? {},

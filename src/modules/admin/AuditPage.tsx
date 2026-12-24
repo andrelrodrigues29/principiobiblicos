@@ -25,6 +25,7 @@ export function AuditPage() {
           <option value="finance">Financeiro</option>
           <option value="notifications">Notificações</option>
           <option value="reports">Relatórios</option>
+          <option value="branding">Aparência</option>
           <option value="admin">Administração</option>
           <option value="auth">Acesso</option>
         </Select>
