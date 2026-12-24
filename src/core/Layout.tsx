@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Building2, ChevronDown, LogOut, Menu, UserCircle2, X } from "lucide-react";
 import { useAuth } from "./auth";
+import { BrandLogo, useBranding } from "./branding";
 import { webModules } from "@/modules";
 import { cx } from "./ui";
 import type { NavItem } from "./module";
@@ -24,7 +25,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
       {groups.map((g) => (
         <div key={g.id}>
-          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-blue-200/70">{g.label}</p>
+          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted">{g.label}</p>
           <ul className="space-y-0.5">
             {g.nav.map((item) => (
               <li key={item.to}>
@@ -35,7 +36,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   className={({ isActive }) =>
                     cx(
                       "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
-                      isActive ? "bg-white/15 text-white" : "text-blue-100 hover:bg-white/10 hover:text-white",
+                      isActive ? "bg-sidebar-active text-sidebar-fg" : "text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-fg",
                     )
                   }
                 >
@@ -52,12 +53,13 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function Brand() {
+  const { branding } = useBranding();
   return (
-    <div className="flex h-16 items-center gap-2.5 px-6">
-      <img src="/favicon.svg" alt="" className="size-8 rounded-lg ring-1 ring-white/20" />
-      <div className="leading-tight">
-        <p className="text-sm font-semibold text-white">Gestão Igreja</p>
-        <p className="text-[11px] text-blue-200">Painel administrativo</p>
+    <div className="flex h-16 min-w-0 items-center gap-2.5 px-6">
+      <BrandLogo branding={branding} className={cx("size-9 shrink-0 rounded-lg", branding.logo_url ? "bg-white p-0.5" : "ring-1 ring-white/20")} />
+      <div className="min-w-0 leading-tight">
+        <p className="truncate text-sm font-semibold text-sidebar-fg" title={branding.display_name}>{branding.display_name}</p>
+        <p className="truncate text-[11px] text-sidebar-muted" title={branding.subtitle}>{branding.subtitle}</p>
       </div>
     </div>
   );
@@ -99,7 +101,7 @@ export function Layout() {
   return (
     <div className="flex h-full">
       {/* menu lateral (desktop) */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-brand-900 lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <Brand />
         <Sidebar />
       </aside>
@@ -108,10 +110,10 @@ export function Layout() {
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-slate-900/50" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-brand-900">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar">
             <div className="flex items-center justify-between pr-3">
               <Brand />
-              <button onClick={() => setOpen(false)} className="rounded p-1 text-blue-100" aria-label="Fechar menu">
+              <button onClick={() => setOpen(false)} className="rounded p-1 text-sidebar-text" aria-label="Fechar menu">
                 <X className="size-5" />
               </button>
             </div>

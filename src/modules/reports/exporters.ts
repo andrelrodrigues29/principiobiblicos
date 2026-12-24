@@ -20,6 +20,8 @@ export interface ExportContext {
   definition: ReportDefinition;
   source: SourceMeta | undefined;
   appName: string;
+  /** Logo da igreja (aparência da sede), para o cabeçalho do PDF. */
+  logoUrl?: string | null;
   userName: string;
   /** Elemento que contém o gráfico (SVG do recharts), para o PDF. */
   chartEl?: HTMLElement | null;
@@ -184,6 +186,19 @@ async function chartToPng(el: HTMLElement): Promise<{ data: string; w: number; h
   return { data: canvas.toDataURL("image/png"), w: box.width, h: box.height + legendH };
 }
 
+/** Carrega o logo como PNG (dataURL) mantendo a proporção. */
+async function logoToPng(url: string): Promise<{ data: string; w: number; h: number } | null> {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error("logo")); img.src = url; });
+  const k = Math.min(1, 256 / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * k));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * k));
+  canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return { data: canvas.toDataURL("image/png"), w: canvas.width, h: canvas.height };
+}
+
 export async function exportPdf(ctx: ExportContext) {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
   const cols = visible(ctx.result);
@@ -193,15 +208,32 @@ export async function exportPdf(ctx: ExportContext) {
   const H = doc.internal.pageSize.getHeight();
   const M = 36;
   let y = M;
+  // cor principal da sede (tom escuro, para o título)
+  const brand = getComputedStyle(document.documentElement).getPropertyValue("--color-brand-900").trim() || "#1e3a8a";
+  const [br, bg, bb] = /^#[0-9a-f]{6}$/i.test(brand) ? [1, 3, 5].map((i) => parseInt(brand.slice(i, i + 2), 16)) : [30, 58, 138];
+  let x = M;
+  if (ctx.logoUrl) {
+    try {
+      const logo = await logoToPng(ctx.logoUrl);
+      if (logo) {
+        const h = 34;
+        const w = Math.min(90, (logo.w / logo.h) * h);
+        doc.addImage(logo.data, "PNG", M, y - 10, w, (logo.h / logo.w) * w);
+        x = M + w + 12;
+      }
+    } catch {
+      /* sem logo no PDF se não carregar */
+    }
+  }
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   doc.setTextColor(100, 116, 139);
-  doc.text(ctx.appName.toUpperCase(), M, y);
+  doc.text(ctx.appName.toUpperCase(), x, y);
   y += 18;
   doc.setFontSize(16);
-  doc.setTextColor(30, 58, 138);
-  doc.text(ctx.title, M, y);
+  doc.setTextColor(br, bg, bb);
+  doc.text(ctx.title, x, y);
   y += 8;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);

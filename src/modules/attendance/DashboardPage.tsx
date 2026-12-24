@@ -30,12 +30,12 @@ function Delta({ kpi }: { kpi: SummaryKpi }) {
 function KpiTile({ kpi, hero }: { kpi: SummaryKpi; hero?: boolean }) {
   return (
     <div className={`rounded-xl p-4 shadow-sm ring-1 ${hero ? "bg-brand-900 text-white ring-brand-900" : "bg-white ring-slate-200"}`}>
-      <p className={`text-xs font-medium ${hero ? "text-blue-200" : "text-slate-500"}`}>{kpi.label}</p>
+      <p className={`text-xs font-medium ${hero ? "text-white/70" : "text-slate-500"}`}>{kpi.label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums">{kpi.counted ? fmtNumber(kpi.average, 1) : "—"}</p>
-      <p className={`text-xs ${hero ? "text-blue-200" : "text-slate-500"}`}>
+      <p className={`text-xs ${hero ? "text-white/70" : "text-slate-500"}`}>
         {kpi.counted ? <>média por culto · {fmtNumber(kpi.total)} no período</> : "não contado no período"}
       </p>
-      {kpi.counted > 0 && <div className={`mt-2 ${hero ? "[&_*]:!text-blue-100" : ""}`}><Delta kpi={kpi} /></div>}
+      {kpi.counted > 0 && <div className={`mt-2 ${hero ? "[&_*]:!text-white/85" : ""}`}><Delta kpi={kpi} /></div>}
     </div>
   );
 }

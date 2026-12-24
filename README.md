@@ -43,9 +43,16 @@ Módulos disponíveis:
 - Correções da contagem ou do público de um culto já lançado são **reenviadas marcadas como CORRIGIDO**
 - Tela *Administração → E-mails de contagem*: liga/desliga o envio, remetente, lista de destinatários, e-mail de teste e histórico dos envios (enviado / falhou, com o motivo)
 
+**Aparência por sede**
+- Tela *Administração → Aparência*: **nome exibido**, **subtítulo**, **logo da igreja**, **cor principal** (12 cores sugeridas ou personalizada) e **estilo do menu** (na cor principal, escuro ou claro), com **pré-visualização ao vivo**
+- Um **padrão para todas as sedes** (também usado na tela de login) e, se quiser, uma aparência própria para cada sede; o que ficar em branco segue o padrão
+- A essência do sistema é preservada: textos, disposição, ícones e cores dos gráficos não mudam, e cores claras demais são escurecidas automaticamente para manter botões e menus legíveis
+- O nome e o logo aparecem no menu, na aba do navegador, nos PDFs dos relatórios e no e-mail de contagem
+- Só quem tem a permissão **“Personalizar a aparência da sede”** altera: o administrador geral (padrão e todas as sedes) e o novo perfil **Administrador da sede** (só a sede em que for atribuído)
+
 **Plataforma**
 - **Multi-sede**: cada sede tem seus cultos, agenda e registros; usuários veem só as sedes a que têm acesso
-- **Perfis configuráveis**: Administrador, Pastor/Liderança, Secretaria, Tesouraria, Voluntário de contagem e Visualizador já vêm prontos; o administrador cria outros e marca as permissões de cada um
+- **Perfis configuráveis**: Administrador, Administrador da sede, Pastor/Liderança, Secretaria, Tesouraria, Voluntário de contagem e Visualizador já vêm prontos; o administrador cria outros e marca as permissões de cada um
 - Perfis atribuídos **por sede** (ex.: Secretaria na Sede Central, Visualizador na Congregação Norte)
 - Voluntários corrigem o próprio lançamento em até 24h sem precisar de permissão de edição
 - **Auditoria**: toda criação, alteração, exclusão e exportação fica registrada (quem, quando, antes/depois)

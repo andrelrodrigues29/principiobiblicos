@@ -5,6 +5,7 @@ import { attendanceModule } from "./attendance";
 import { financeModule } from "./finance";
 import { notificationsModule } from "./notifications";
 import { reportsModule } from "./reports";
+import { brandingModule } from "./branding";
 import { registerReportSource } from "./reports/registry";
 
 /**
@@ -15,7 +16,7 @@ import { registerReportSource } from "./reports/registry";
  *   3. adicione-o nesta lista (e uma migração em migrations/ se tiver tabelas)
  *   4. (opcional) declare `reportSources` para os dados aparecerem em Relatórios
  */
-export const serverModules: ServerModule[] = [authModule, adminModule, attendanceModule, financeModule, notificationsModule, reportsModule];
+export const serverModules: ServerModule[] = [authModule, adminModule, attendanceModule, financeModule, notificationsModule, reportsModule, brandingModule];
 
 // Fontes de dados publicadas pelos módulos ficam disponíveis no módulo de Relatórios.
 for (const m of serverModules) m.reportSources?.forEach(registerReportSource);

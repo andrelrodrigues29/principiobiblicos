@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/core/auth";
+import { BrandingProvider } from "@/core/branding";
 import { FeedbackProvider, Spinner } from "@/core/ui";
 import { Layout } from "@/core/Layout";
 import { RequirePermission } from "@/core/guards";
@@ -55,7 +56,9 @@ export function App() {
     <BrowserRouter>
       <FeedbackProvider>
         <AuthProvider>
-          <Shell />
+          <BrandingProvider>
+            <Shell />
+          </BrandingProvider>
         </AuthProvider>
       </FeedbackProvider>
     </BrowserRouter>

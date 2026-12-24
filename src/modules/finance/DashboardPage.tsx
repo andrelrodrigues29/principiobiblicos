@@ -17,15 +17,15 @@ const axisMoney = (cents: number) => {
 };
 
 function Delta({ cur, prev }: { cur: number; prev: number | null }) {
-  if (!prev) return <span className="text-xs text-blue-200">sem período anterior</span>;
+  if (!prev) return <span className="text-xs text-white/70">sem período anterior</span>;
   const pct = ((cur - prev) / prev) * 100;
   const flat = Math.abs(pct) < 0.5;
   const Icon = flat ? Minus : pct > 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-blue-100">
+    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-white/85">
       <Icon className="size-3.5" aria-hidden />
       {flat ? "estável" : `${pct > 0 ? "+" : ""}${fmtNumber(pct, 1)}%`}
-      <span className="font-normal text-blue-200">&nbsp;vs. período anterior ({formatBRL(prev)})</span>
+      <span className="font-normal text-white/70">&nbsp;vs. período anterior ({formatBRL(prev)})</span>
     </span>
   );
 }
@@ -105,9 +105,9 @@ export function FinanceDashboardPage() {
         <div className={`space-y-6 transition-opacity ${summary.loading ? "opacity-60" : ""}`}>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <div className="col-span-2 rounded-xl bg-brand-900 p-4 text-white shadow-sm">
-              <p className="text-xs font-medium text-blue-200">Total arrecadado</p>
+              <p className="text-xs font-medium text-white/70">Total arrecadado</p>
               <p className="mt-1 text-3xl font-semibold tabular-nums">{formatBRL(s.total_cents)}</p>
-              <p className="text-xs text-blue-200">{s.counted} culto(s) com contagem</p>
+              <p className="text-xs text-white/70">{s.counted} culto(s) com contagem</p>
               <div className="mt-2"><Delta cur={s.total_cents} prev={s.previous_total_cents} /></div>
             </div>
             <Tile label="Média por culto" value={formatBRL(s.average_per_service_cents)} />

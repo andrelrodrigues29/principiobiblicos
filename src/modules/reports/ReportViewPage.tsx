@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Copy, FileSpreadsheet, FileText, FileDown, Pencil, RefreshCw } from "lucide-react";
 import { api } from "@/core/api";
 import { useAuth } from "@/core/auth";
+import { useBranding } from "@/core/branding";
 import { Badge, Button, Card, ErrorBox, Field, Input, PageHeader, Select, Spinner, useFeedback } from "@/core/ui";
 import { PERIOD_PRESETS, type ReportPeriod, type ReportResult, type SavedReport } from "@shared/reports";
 import { useSources } from "./shared";
@@ -13,6 +14,7 @@ export function ReportViewPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { me, access } = useAuth();
+  const { branding } = useBranding();
   const { toast } = useFeedback();
   const sources = useSources();
   const [report, setReport] = useState<SavedReport | null>(null);
@@ -62,7 +64,7 @@ export function ReportViewPage() {
     try {
       const ctx: ExportContext = {
         title: report.name, description: report.description, result, definition: { ...def, period: period! }, source,
-        appName: "Gestão Igreja", userName: me?.name ?? "", chartEl: showChart ? chartRef.current : null,
+        appName: branding.display_name, logoUrl: branding.logo_url, userName: me?.name ?? "", chartEl: showChart ? chartRef.current : null,
       };
       if (fmt === "pdf") await exportPdf(ctx);
       else if (fmt === "xlsx") exportXlsx(ctx);
