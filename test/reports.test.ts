@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { definitionSchema, displayBucket, evalFormula, formatCell, parseFormula, resolvePeriod } from "../shared/reports";
+import { csvCell, definitionSchema, displayBucket, evalFormula, formatCell, formulaEvalOrder, parseFormula, resolvePeriod } from "../shared/reports";
 
 const calc = (expr: string, vals: Record<string, number | null>) => evalFormula(parseFormula(expr), (r) => vals[r.toLowerCase()] ?? null);
 
@@ -72,5 +72,46 @@ describe("definição", () => {
     expect(definitionSchema.safeParse({ ...base, columns: [{ id: 'c1"; DROP', kind: "field", field: "a" }] }).success).toBe(false);
     expect(definitionSchema.safeParse({ ...base, columns: [{ id: "c1", kind: "field", field: "a", agg: "group_concat" }] }).success).toBe(false);
     expect(definitionSchema.safeParse({ ...base, limit: 999999 }).success).toBe(false);
+  });
+});
+
+describe("ordem de avaliação das fórmulas", () => {
+  const col = (id: string, deps: string[]) => ({ id, deps });
+  const order = (cols: { id: string; deps: string[] }[]) => formulaEvalOrder(cols, (c) => c.deps)?.map((c) => c.id);
+
+  it("fórmula que referencia coluna de fórmula posterior é avaliada depois dela", () => {
+    // "dobro" aparece antes de "base", mas depende dela
+    expect(order([col("dobro", ["base"]), col("base", []), col("valor", [])])).toEqual(["base", "dobro", "valor"]);
+  });
+  it("cadeia de dependências sai da mais básica para a mais dependente", () => {
+    expect(order([col("c", ["b"]), col("b", ["a"]), col("a", [])])).toEqual(["a", "b", "c"]);
+  });
+  it("sem dependências, mantém a ordem das colunas", () => {
+    expect(order([col("a", []), col("b", [])])).toEqual(["a", "b"]);
+  });
+  it("referências a colunas de campo não afetam a ordem", () => {
+    expect(order([col("a", ["campo1"]), col("b", ["campo2"])])).toEqual(["a", "b"]);
+  });
+  it("referência circular e autorreferência retornam null", () => {
+    expect(formulaEvalOrder([col("a", ["b"]), col("b", ["a"])], (c) => c.deps)).toBeNull();
+    expect(formulaEvalOrder([col("a", ["a"])], (c) => c.deps)).toBeNull();
+  });
+});
+
+describe("CSV", () => {
+  it("neutraliza texto com cara de fórmula", () => {
+    expect(csvCell("=2+2")).toBe("'=2+2");
+    expect(csvCell("+SUM(A1:A2)")).toBe("'+SUM(A1:A2)");
+    expect(csvCell("-2+3")).toBe("'-2+3");
+    expect(csvCell("@SUM(A1)")).toBe("'@SUM(A1)");
+    expect(csvCell("  =cmd")).toBe("'  =cmd"); // espaços antes não escapam
+    expect(csvCell("\t=cmd")).toBe("'\t=cmd");
+  });
+  it("texto comum passa intacto; aspas só quando precisa", () => {
+    expect(csvCell("Maria Silva")).toBe("Maria Silva");
+    expect(csvCell("a=b")).toBe("a=b"); // só o início importa
+    expect(csvCell("Oferta; dízimo")).toBe('"Oferta; dízimo"');
+    expect(csvCell('disse "oi"')).toBe('"disse ""oi"""');
+    expect(csvCell("=a;b")).toBe(`"'=a;b"`); // neutraliza e ainda coloca aspas
   });
 });

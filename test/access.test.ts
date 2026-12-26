@@ -28,6 +28,17 @@ describe("Access (perfis por sede)", () => {
     expect(campusAdmin.campusesWith("admin.users")).toEqual([]);
   });
 
+  it("canAny: quem só cria relatórios abre os próprios (reports.create sem reports.view)", () => {
+    const creator = new Access(false, [{ campusId: 1, permissions: ["reports.create"] }]);
+    expect(creator.can("reports.view", 1)).toBe(false);
+    expect(creator.canAny(["reports.view", "reports.create"], 1)).toBe(true);
+    expect(creator.canAny(["reports.view", "reports.create"], 2)).toBe(false); // outra sede, não
+    const viewer = new Access(false, [{ campusId: 1, permissions: ["reports.view"] }]);
+    expect(viewer.canAny(["reports.view", "reports.create"], 1)).toBe(true);
+    const none = new Access(false, [{ campusId: 1, permissions: ["attendance.view"] }]);
+    expect(none.canAny(["reports.view", "reports.create"], 1)).toBe(false);
+  });
+
   it("administrador geral pode tudo", () => {
     const su = new Access(true, []);
     expect(su.can("admin.roles")).toBe(true);

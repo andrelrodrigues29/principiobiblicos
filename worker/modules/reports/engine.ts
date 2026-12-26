@@ -10,6 +10,8 @@ import {
   REPORT_MAX_ROWS,
   columnLabel,
   evalFormula,
+  formulaEvalOrder,
+  formulaRefs,
   parseFormula,
   resolvePeriod,
   type Agg,
@@ -277,10 +279,24 @@ export async function runReport({ db, access, source, def, today = todayIso() }:
     if (i < 0) i = def.columns.findIndex((c) => c.id.toLowerCase() === k);
     return i;
   };
-  for (const [id, node] of formulas) {
-    const idx = def.columns.findIndex((c) => c.id === id);
-    const missing = collectRefs(node).filter((r) => refIndex(r) < 0);
-    if (missing.length) throw badRequest(`Fórmula "${labels[idx]}": coluna não encontrada: [${missing[0]}]. Use o nome exato da coluna.`);
+  // Uma fórmula pode referenciar outra coluna de fórmula definida depois:
+  // avalia na ordem das dependências, não na ordem das colunas.
+  const formulaCols = def.columns.filter((c) => c.kind === "formula");
+  for (const col of formulaCols) {
+    const missing = formulaRefs(formulas.get(col.id)!).filter((r) => refIndex(r) < 0);
+    if (missing.length) throw badRequest(`Fórmula "${col.label}": coluna não encontrada: [${missing[0]}]. Use o nome exato da coluna.`);
+  }
+  const orderedFormulas = formulaEvalOrder(formulaCols, (col) =>
+    formulaRefs(formulas.get(col.id)!)
+      .map((r) => def.columns[refIndex(r)]?.id)
+      .filter((depId): depId is string => !!depId && formulas.has(depId)),
+  );
+  if (!orderedFormulas) {
+    throw badRequest("Há fórmulas com referência circular entre as colunas. Ajuste as fórmulas para uma não depender da outra em círculo.");
+  }
+  for (const col of orderedFormulas) {
+    const node = formulas.get(col.id)!;
+    const idx = def.columns.findIndex((c) => c.id === col.id);
     const apply = (row: CellValue[]) => {
       const v = evalFormula(node, (ref) => {
         const cell = row[refIndex(ref)];
@@ -338,8 +354,9 @@ export async function runReport({ db, access, source, def, today = todayIso() }:
       partial = true;
       return null;
     });
-    for (const [id, node] of formulas) {
-      const idx = def.columns.findIndex((c) => c.id === id);
+    for (const col of orderedFormulas) {
+      const node = formulas.get(col.id)!;
+      const idx = def.columns.findIndex((c) => c.id === col.id);
       const v = evalFormula(node, (ref) => {
         const cell = totals![refIndex(ref)];
         return typeof cell === "number" ? cell : null;
@@ -388,14 +405,6 @@ export async function runReport({ db, access, source, def, today = todayIso() }:
     generatedAt: new Date().toISOString(),
     warnings,
   };
-}
-
-function collectRefs(n: Node, acc: string[] = []): string[] {
-  if (n.k === "ref") acc.push(n.v);
-  else if (n.k === "neg") collectRefs(n.a, acc);
-  else if (n.k === "bin") { collectRefs(n.a, acc); collectRefs(n.b, acc); }
-  else if (n.k === "fn") n.args.forEach((a) => collectRefs(a, acc));
-  return acc;
 }
 
 /** Dinheiro sai em reais; números com casas decimais ficam arredondados. */

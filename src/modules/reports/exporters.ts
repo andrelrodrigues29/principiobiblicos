@@ -3,6 +3,7 @@
  */
 import {
   FILTER_OPS,
+  csvCell,
   effectiveFormat,
   formatCell,
   isNumericColumn,
@@ -129,7 +130,8 @@ export function exportXlsx(ctx: ExportContext) {
 
 export function exportCsv(ctx: ExportContext) {
   const cols = visible(ctx.result);
-  const q = (s: string) => (/[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  // csvCell também neutraliza texto com cara de fórmula (=, +, -, @)
+  const q = csvCell;
   const val = (v: ReportResult["rows"][number][number], c: ResultColumn) => {
     if (v === null || v === undefined) return "";
     if (c.bucket) return q(formatCell(v, c));

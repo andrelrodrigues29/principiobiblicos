@@ -11,7 +11,7 @@ function useVisibleNav() {
   const { access, campus } = useAuth();
   const visible = (item: NavItem) => {
     if (item.globalPermission) return access.can(item.globalPermission);
-    if (item.permission) return access.can(item.permission, campus?.id ?? null);
+    if (item.permission) return access.canAny(Array.isArray(item.permission) ? item.permission : [item.permission], campus?.id ?? null);
     return true;
   };
   return webModules

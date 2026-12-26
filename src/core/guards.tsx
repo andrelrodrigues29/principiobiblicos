@@ -3,9 +3,12 @@ import { ShieldAlert } from "lucide-react";
 import { useAuth } from "./auth";
 import { EmptyState } from "./ui";
 
-export function RequirePermission({ permission, children }: { permission?: string; children: ReactNode }) {
+export function RequirePermission({ permission, children }: { permission?: string | string[]; children: ReactNode }) {
   const { access, campus } = useAuth();
-  if (permission && !access.can(permission, permission.startsWith("admin.") ? null : (campus?.id ?? null))) {
+  const perms = permission ? (Array.isArray(permission) ? permission : [permission]) : [];
+  // permissões globais (admin.*) só valem concedidas para todas as sedes;
+  // Access.can já trata isso, então basta verificar qualquer uma na sede atual
+  if (perms.length && !access.canAny(perms, campus?.id ?? null)) {
     return (
       <EmptyState
         icon={<ShieldAlert className="size-10" />}
