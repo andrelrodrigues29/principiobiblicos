@@ -492,6 +492,45 @@ export function evalFormula(n: Node, get: (ref: string) => number | null): numbe
   }
 }
 
+/**
+ * Ordem de avaliação das colunas de fórmula: uma fórmula só é calculada
+ * depois das colunas de fórmula que ela referencia, mesmo que elas apareçam
+ * depois na definição. Referências a colunas de campo (ou desconhecidas) não
+ * entram na ordenação. Retorna null se houver referência circular.
+ */
+export function formulaEvalOrder<T extends { id: string }>(cols: T[], depsOf: (col: T) => string[]): T[] | null {
+  const byId = new Map(cols.map((c) => [c.id, c]));
+  const state = new Map<string, "visiting" | "done">();
+  const ordered: T[] = [];
+  const visit = (col: T): boolean => {
+    const s = state.get(col.id);
+    if (s === "done") return true;
+    if (s === "visiting") return false; // ciclo
+    state.set(col.id, "visiting");
+    for (const depId of depsOf(col)) {
+      const dep = byId.get(depId);
+      if (dep && !visit(dep)) return false; // inclui autorreferência
+    }
+    state.set(col.id, "done");
+    ordered.push(col);
+    return true;
+  };
+  for (const col of cols) if (!visit(col)) return null;
+  return ordered;
+}
+
+/**
+ * Célula de texto para CSV (separador ;). Além das aspas quando há ;, " ou
+ * quebra de linha, neutraliza texto que uma planilha interpretaria como
+ * fórmula ao abrir o arquivo (começando com =, +, - ou @, mesmo após
+ * espaços/tabulações): prefixa com apóstrofo, que o Excel/Sheets tratam
+ * como marcador de texto e não exibem.
+ */
+export function csvCell(s: string): string {
+  const safe = /^[ \t]*[=+\-@]/.test(s) || /^[\t\r]/.test(s) ? `'${s}` : s;
+  return /[;"\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
 // ---------------------------------------------------------------------------
 // Rótulos e formatação
 // ---------------------------------------------------------------------------

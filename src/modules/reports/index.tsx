@@ -12,13 +12,14 @@ export const reportsModule: WebModule = {
   id: "reports",
   label: "Relatórios",
   nav: [
-    { to: "/relatorios", label: "Relatórios", icon: FileBarChart, permission: "reports.view" },
+    // quem só cria também abre os próprios relatórios (a API aceita reports.create para ver)
+    { to: "/relatorios", label: "Relatórios", icon: FileBarChart, permission: ["reports.view", "reports.create"] },
     { to: "/relatorios/novo", label: "Novo relatório", icon: PlusSquare, permission: "reports.create" },
   ],
   routes: [
-    { path: "/relatorios", element: <ReportsListPage />, permission: "reports.view" },
+    { path: "/relatorios", element: <ReportsListPage />, permission: ["reports.view", "reports.create"] },
     { path: "/relatorios/novo", element: <ReportBuilderPage />, permission: "reports.create" },
-    { path: "/relatorios/:id", element: <ReportViewPage />, permission: "reports.view" },
+    { path: "/relatorios/:id", element: <ReportViewPage />, permission: ["reports.view", "reports.create"] },
     { path: "/relatorios/:id/editar", element: <ReportBuilderPage />, permission: "reports.create" },
   ],
 };

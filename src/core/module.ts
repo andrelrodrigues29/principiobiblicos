@@ -5,8 +5,8 @@ export interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
-  /** Permissão necessária (na sede selecionada) para ver o item. */
-  permission?: string;
+  /** Permissão necessária (na sede selecionada) para ver o item; lista = qualquer uma delas. */
+  permission?: string | string[];
   /** Permissão global (para todas as sedes), ex.: itens de administração. */
   globalPermission?: string;
 }
@@ -14,7 +14,8 @@ export interface NavItem {
 export interface WebRoute {
   path: string;
   element: ReactNode;
-  permission?: string;
+  /** Permissão necessária; lista = qualquer uma delas. */
+  permission?: string | string[];
 }
 
 /**

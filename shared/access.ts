@@ -45,6 +45,11 @@ export class Access {
     return this.byCampus.get(campusId)?.has(perm) ?? false;
   }
 
+  /** Pode executar qualquer uma das permissões? (ex.: ver ou criar relatórios) */
+  canAny(perms: string[], campusId?: number | null): boolean {
+    return perms.some((p) => this.can(p, campusId));
+  }
+
   /** Sedes em que o usuário tem a permissão: "all" ou lista de IDs. */
   campusesWith(perm: string): "all" | number[] {
     if (this.isSuperadmin || this.global.has(perm)) return "all";
